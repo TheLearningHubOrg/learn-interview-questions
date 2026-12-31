@@ -6,9 +6,6 @@ import {
   Trophy, 
   ArrowRight, 
   Calendar, 
-  CheckCircle2, 
-  Sparkles,
-  Flame,
   Clock
 } from 'lucide-react';
 import { 

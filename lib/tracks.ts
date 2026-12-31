@@ -202,7 +202,7 @@ export function formatOneSentence(text: string, maxChars = 340): string {
   const cut = protectedText.slice(0, maxChars - 3);
   const lastSpace = cut.lastIndexOf(' ');
   const safeCut = (lastSpace > 140 ? cut.slice(0, lastSpace) : cut);
-  let result = safeCut.replace(/___DOT___/g, '.').replace(/[,:;\-–—]\s*$/, '').trim() + '...';
+  const result = safeCut.replace(/___DOT___/g, '.').replace(/[,:;\-–—]\s*$/, '').trim() + '...';
   return result;
 }
 

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Bookmark, X, ArrowRight, Trash2, BookOpen, ExternalLink, Download } from 'lucide-react';
+import { Bookmark, X, ArrowRight, Trash2, Download } from 'lucide-react';
 import { 
   BookmarkItem, 
   getAllBookmarks, 

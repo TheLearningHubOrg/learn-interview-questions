@@ -4,12 +4,8 @@ import {
   Sparkles, 
   BookOpen, 
   Layers, 
-  Terminal, 
-  Cpu, 
-  Cloud, 
   Database, 
   Code2, 
-  CheckCircle2, 
   ArrowRight,
   ShieldCheck,
   Zap

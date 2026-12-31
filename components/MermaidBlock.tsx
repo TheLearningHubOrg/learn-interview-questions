@@ -7,21 +7,34 @@ interface MermaidBlockProps {
   chart: string;
 }
 
-let mermaidLoadingPromise: Promise<any> | null = null;
+interface MermaidApi {
+  initialize: (config: Record<string, unknown>) => void;
+  render: (id: string, text: string, container?: HTMLElement) => Promise<{ svg: string }>;
+}
 
-function getMermaid(): Promise<any> {
+interface MermaidWindow extends Window {
+  mermaid?: MermaidApi;
+}
+
+let mermaidLoadingPromise: Promise<MermaidApi> | null = null;
+
+function getMermaid(): Promise<MermaidApi> {
   if (typeof window === 'undefined') return Promise.reject('SSR');
-  if ((window as any).mermaid) return Promise.resolve((window as any).mermaid);
+  const win = window as MermaidWindow;
+  if (win.mermaid) return Promise.resolve(win.mermaid);
 
   if (mermaidLoadingPromise) return mermaidLoadingPromise;
 
   mermaidLoadingPromise = new Promise((resolve, reject) => {
     const existing = document.getElementById('mermaid-cdn-script') as HTMLScriptElement | null;
     if (existing) {
-      if ((window as any).mermaid) {
-        resolve((window as any).mermaid);
+      if (win.mermaid) {
+        resolve(win.mermaid);
       } else {
-        existing.addEventListener('load', () => resolve((window as any).mermaid));
+        existing.addEventListener('load', () => {
+          if (win.mermaid) resolve(win.mermaid);
+          else reject(new Error('Mermaid failed to attach to window'));
+        });
         existing.addEventListener('error', reject);
       }
       return;
@@ -35,8 +48,8 @@ function getMermaid(): Promise<any> {
     script.referrerPolicy = 'no-referrer';
     script.async = true;
     script.onload = () => {
-      if ((window as any).mermaid) {
-        resolve((window as any).mermaid);
+      if (win.mermaid) {
+        resolve(win.mermaid);
       } else {
         reject(new Error('Mermaid failed to attach to window'));
       }
@@ -177,9 +190,9 @@ export function MermaidBlock({ chart }: MermaidBlockProps) {
             setSvg(renderedSvg);
             setError(null);
           }
-        } catch (renderErr: any) {
+        } catch (renderErr: unknown) {
           if (isMounted) {
-            const rawMsg = renderErr?.message || '';
+            const rawMsg = renderErr instanceof Error ? renderErr.message : '';
             const friendlyMsg = rawMsg.includes('firstChild') || rawMsg.includes('null')
               ? 'Flowchart syntax parsing error'
               : rawMsg || 'Diagram syntax parse error';
@@ -195,7 +208,7 @@ export function MermaidBlock({ chart }: MermaidBlockProps) {
           }
         }
       })
-      .catch((loadErr) => {
+      .catch(() => {
         if (isMounted) {
           setError('Unable to load diagram rendering engine (offline mode)');
         }

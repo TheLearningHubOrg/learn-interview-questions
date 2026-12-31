@@ -9,14 +9,10 @@ import {
   ArrowRight, 
   Flame, 
   Code2, 
-  Filter, 
   CheckCircle2, 
   Bookmark, 
-  Sparkles,
-  SlidersHorizontal,
   ChevronRight,
-  BookOpen,
-  ArrowUpDown
+  BookOpen
 } from 'lucide-react';
 import { QuestionIndexItem, TrackMeta } from '@/lib/tracks-meta';
 import { 

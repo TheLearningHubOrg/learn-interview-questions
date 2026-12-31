@@ -1,18 +1,16 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import { 
-  Search, 
   ArrowLeft, 
   ArrowRight, 
   Check, 
   Copy, 
   ListOrdered, 
-  BookOpen, 
   ChevronRight,
   Hash
 } from 'lucide-react';
@@ -25,9 +23,7 @@ interface TrackReaderProps {
 }
 
 export function TrackReader({ track, markdown, allTracks }: TrackReaderProps) {
-  const [filterQuery, setFilterQuery] = useState('');
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
-  const [activeHeadingId, setActiveHeadingId] = useState<string>('');
 
   // Find previous and next track
   const currentIndex = allTracks.findIndex((t) => t.slug === track.slug);

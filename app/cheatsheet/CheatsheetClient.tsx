@@ -11,16 +11,10 @@ import {
   X, 
   Flame, 
   Bookmark, 
-  Sparkles, 
-  Layers, 
   ArrowRight, 
   BookOpen, 
-  FileText, 
   Zap, 
-  Code2,
-  CheckCircle2,
-  SlidersHorizontal,
-  ChevronRight
+  Code2
 } from 'lucide-react';
 import { QuestionIndexItem, TrackMeta } from '@/lib/tracks-meta';
 import { getAllBookmarks, BOOKMARKS_UPDATE_EVENT } from '@/lib/study-progress';
@@ -257,7 +251,7 @@ export function CheatsheetClient({ initialItems, tracks }: CheatsheetClientProps
               <span>💡 Print Estimate:</span>
               <span className="font-bold underline">{filteredItems.length} questions will print on ~{Math.max(1, Math.ceil(filteredItems.length / 14))} pages</span>
               <span>•</span>
-              <span className="text-muted-foreground">Select your Tech Stack below or 'Most Asked' for a focused 3–6 page printable cheatsheet</span>
+              <span className="text-muted-foreground">Select your Tech Stack below or &apos;Most Asked&apos; for a focused 3–6 page printable cheatsheet</span>
             </div>
           </div>
 
@@ -338,7 +332,7 @@ export function CheatsheetClient({ initialItems, tracks }: CheatsheetClientProps
             {/* Seniority Level Filter */}
             <select
               value={selectedLevel}
-              onChange={(e) => setSelectedLevel(e.target.value as any)}
+              onChange={(e) => setSelectedLevel(e.target.value as 'all' | 'junior' | 'mid' | 'senior')}
               className="flex-1 sm:flex-none px-2.5 sm:px-3 py-2 rounded-lg bg-background border border-border text-xs font-semibold text-foreground focus:outline-none focus:border-purple-500 cursor-pointer min-h-[36px]"
             >
               <option value="all">All Seniority Levels</option>

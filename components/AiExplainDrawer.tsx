@@ -160,8 +160,8 @@ export function AiExplainDrawer({
         ...prev,
         [modeToUse === 'custom' ? 'active_custom' : modeToUse]: result.text,
       }));
-    } catch (err: any) {
-      setError(err?.message || 'Something went wrong while contacting Gemini AI.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Something went wrong while contacting Gemini AI.');
     } finally {
       setLoading(false);
     }

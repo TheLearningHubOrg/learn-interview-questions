@@ -4,16 +4,13 @@ import React, { useState, useMemo } from 'react';
 import { 
   Check, 
   Sparkles, 
-  Layers, 
   RotateCcw, 
-  CheckCheck,
   ChevronDown,
   ChevronUp,
-  Cpu,
-  Filter
+  Cpu
 } from 'lucide-react';
 import { TrackMeta } from '@/lib/tracks-meta';
-import { ROLE_PRESETS, RolePreset, GRANULAR_TECHS, GranularTech } from '@/lib/tech-stack';
+import { ROLE_PRESETS, RolePreset, GRANULAR_TECHS } from '@/lib/tech-stack';
 
 interface TechStackSelectorProps {
   tracks?: TrackMeta[];
@@ -51,7 +48,6 @@ const CATEGORIES: { id: CategoryType; label: string; icon: string }[] = [
 ];
 
 export function TechStackSelector({
-  tracks = [],
   selectedSlugs,
   onChange,
   className = '',

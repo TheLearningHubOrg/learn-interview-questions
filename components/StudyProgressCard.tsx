@@ -10,9 +10,7 @@ import {
   ChevronDown, 
   ChevronUp, 
   RotateCcw, 
-  Clock, 
-  Sparkles,
-  ArrowRight
+  Clock
 } from 'lucide-react';
 import { 
   GlobalStudyStats, 

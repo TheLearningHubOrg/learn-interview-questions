@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BookmarkCheck, ArrowRight, X, Sparkles } from 'lucide-react';
+import { BookmarkCheck, ArrowRight, X } from 'lucide-react';
 import { getGlobalLastRead, LastReadItem, READING_UPDATE_EVENT } from '@/lib/reading-history';
 
 export function ContinueReadingBanner() {

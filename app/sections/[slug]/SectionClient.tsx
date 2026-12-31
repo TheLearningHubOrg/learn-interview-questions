@@ -9,15 +9,12 @@ import {
   BookOpen, 
   ChevronRight,
   Layers,
-  Sparkles,
   BookmarkCheck,
   Bookmark,
   CheckCircle2,
   X,
   Flame,
-  Code2,
-  SlidersHorizontal,
-  GraduationCap
+  Code2
 } from 'lucide-react';
 import { TrackMeta, ParsedQuestion } from '@/lib/tracks-meta';
 import { getTrackLastRead, READING_UPDATE_EVENT } from '@/lib/reading-history';
@@ -29,9 +26,11 @@ import {
 } from '@/lib/study-progress';
 import { TrackRoadmapFlowchart, RoadmapPartInfo } from '@/components/TrackRoadmapFlowchart';
 
+type QuestionSummary = Omit<ParsedQuestion, 'content'>;
+
 interface SectionClientProps {
   track: TrackMeta;
-  questions: ParsedQuestion[];
+  questions: QuestionSummary[];
   allTracks: TrackMeta[];
 }
 
@@ -89,7 +88,7 @@ export function SectionClient({ track, questions, allTracks }: SectionClientProp
 
   // Compute full roadmap stages from all questions
   const roadmapParts = useMemo<RoadmapPartInfo[]>(() => {
-    const map = new Map<string, ParsedQuestion[]>();
+    const map = new Map<string, QuestionSummary[]>();
     for (const q of questions) {
       if (!map.has(q.part)) {
         map.set(q.part, []);
@@ -148,7 +147,7 @@ export function SectionClient({ track, questions, allTracks }: SectionClientProp
 
   // Group displayed questions by Part
   const groupedByPart = useMemo(() => {
-    const map = new Map<string, ParsedQuestion[]>();
+    const map = new Map<string, QuestionSummary[]>();
     for (const q of displayedQuestions) {
       if (!map.has(q.part)) {
         map.set(q.part, []);
@@ -467,7 +466,7 @@ export function SectionClient({ track, questions, allTracks }: SectionClientProp
           ) : (
             <>
               <BookOpen className="h-10 w-10 mx-auto mb-3 opacity-50" />
-              <p className="text-sm font-semibold">No questions found matching "{query}".</p>
+              <p className="text-sm font-semibold">No questions found matching &ldquo;{query}&rdquo;.</p>
               <button
                 type="button"
                 onClick={() => setQuery('')}

@@ -10,7 +10,6 @@ import rehypeHighlight from 'rehype-highlight';
 import { 
   ArrowLeft, 
   Check, 
-  BookOpen, 
   Grid, 
   CheckCircle2, 
   Bookmark,
@@ -20,7 +19,6 @@ import {
   Share2,
   BrainCircuit,
   Eye,
-  EyeOff,
   Sparkles,
   ArrowRight,
   Zap,
@@ -93,7 +91,7 @@ interface QuestionViewerProps {
 }
 
 
-const renderMarkdownImage = ({ src, alt, ...props }: any) => {
+const renderMarkdownImage = ({ src, alt, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) => {
   if (!src) return null;
   let resolvedSrc = src;
   if (resolvedSrc.startsWith('images/')) {
@@ -829,10 +827,12 @@ export function QuestionViewer({ data }: QuestionViewerProps) {
                           );
                         }
 
-                        const extractRawText = (node: any): string => {
-                          if (typeof node === 'string') return node;
+                        const extractRawText = (node: React.ReactNode): string => {
+                          if (typeof node === 'string' || typeof node === 'number') return String(node);
                           if (Array.isArray(node)) return node.map(extractRawText).join('');
-                          if (node?.props?.children) return extractRawText(node.props.children);
+                          if (React.isValidElement<{ children?: React.ReactNode }>(node) && node.props.children) {
+                            return extractRawText(node.props.children);
+                          }
                           return '';
                         };
 

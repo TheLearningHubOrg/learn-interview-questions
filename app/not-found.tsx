@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Home, HelpCircle, ArrowLeft } from 'lucide-react';
+import { Home, HelpCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: '404 - Page Not Found | InterviewHub PRO',

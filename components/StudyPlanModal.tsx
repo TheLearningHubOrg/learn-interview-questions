@@ -8,24 +8,18 @@ import {
   Trophy, 
   Check, 
   CheckCircle2, 
-  Circle, 
   ArrowRight, 
   X, 
   Calendar, 
   Sparkles, 
-  ChevronRight,
-  ExternalLink,
-  BookOpen,
   Play
 } from 'lucide-react';
 import { 
   StudyPlan, 
-  StudyPlanDay, 
   getStudyPlanProgress, 
   StudyPlanProgress,
   setActiveStudyPlanId,
-  getPlanActiveDayNumber,
-  getNextUnstudiedQuestionInPlan
+  getPlanActiveDayNumber
 } from '@/lib/study-plans';
 import { 
   getTrackStudiedMap, 

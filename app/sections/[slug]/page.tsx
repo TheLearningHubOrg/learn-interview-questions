@@ -125,7 +125,7 @@ export default async function SectionPage({ params }: SectionPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
-      <SectionClient track={track} questions={clientQuestions as any} allTracks={allTracks} />
+      <SectionClient track={track} questions={clientQuestions} allTracks={allTracks} />
     </>
   );
 }

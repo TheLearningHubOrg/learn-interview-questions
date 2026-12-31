@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { BookOpen, Search, Layers, Menu, X, ChevronRight, ExternalLink, Bookmark, Flame, Sparkles, FileText, Cpu } from 'lucide-react';
+import { BookOpen, Search, Layers, Menu, X, ChevronRight, ExternalLink, Bookmark, Flame, Sparkles, FileText } from 'lucide-react';
 import { GithubIcon } from './GithubIcon';
 import { ThemeToggle } from './ThemeToggle';
 import { TRACKS } from '@/lib/tracks-meta';

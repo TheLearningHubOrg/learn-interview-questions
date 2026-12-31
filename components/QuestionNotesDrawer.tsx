@@ -6,7 +6,6 @@ import {
   Save, 
   Trash2, 
   Download, 
-  Sparkles, 
   Check, 
   ChevronDown, 
   ChevronUp,

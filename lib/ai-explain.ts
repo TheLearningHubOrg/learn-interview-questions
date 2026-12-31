@@ -98,12 +98,12 @@ export async function generateAiExplanation(req: AiExplainRequest): Promise<AiEx
         needsApiKey: false,
         message: data?.message || 'Failed to generate explanation',
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (!apiKey) {
         return {
           ok: false,
           needsApiKey: false,
-          message: err?.message || 'Network error reaching AI backend.',
+          message: err instanceof Error ? err.message : 'Network error reaching AI backend.',
         };
       }
     }
@@ -136,14 +136,16 @@ export async function generateAiExplanation(req: AiExplainRequest): Promise<AiEx
       }
     );
     if (listRes.ok) {
-      const listData = await listRes.json();
+      const listData = (await listRes.json()) as {
+        models?: Array<{ name: string; supportedGenerationMethods?: string[] }>;
+      };
       const available: string[] = (listData.models || [])
         .filter(
-          (m: any) =>
+          (m) =>
             Array.isArray(m.supportedGenerationMethods) &&
             m.supportedGenerationMethods.includes('generateContent')
         )
-        .map((m: any) => m.name.replace(/^models\//, ''));
+        .map((m) => m.name.replace(/^models\//, ''));
 
       if (available.length > 0) {
         const sorted = FALLBACK_MODELS.filter((m) => available.includes(m));
@@ -205,8 +207,8 @@ export async function generateAiExplanation(req: AiExplainRequest): Promise<AiEx
             break;
           }
         }
-      } catch (err: any) {
-        lastError = err?.message || 'Network error reaching Gemini API';
+      } catch (err: unknown) {
+        lastError = err instanceof Error ? err.message : 'Network error reaching Gemini API';
       }
     }
   }

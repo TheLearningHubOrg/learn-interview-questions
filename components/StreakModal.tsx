@@ -124,7 +124,7 @@ export function StreakModal({ isOpen, onClose, streakData }: StreakModalProps) {
             <div className="flex items-center justify-between text-xs font-bold text-foreground mb-3 flex-wrap gap-1">
               <span className="flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5 text-orange-500" />
-                <span>This Week's Activity</span>
+                <span>This Week&apos;s Activity</span>
               </span>
               <span className="text-[10px] sm:text-[11px] text-muted-foreground font-normal">
                 {weekDays.filter((d) => d.isStudied).length} of 7 days completed

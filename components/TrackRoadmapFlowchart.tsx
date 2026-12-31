@@ -8,7 +8,6 @@ import {
   ArrowRight, 
   CheckCircle2, 
   Sparkles,
-  Layers,
   X
 } from 'lucide-react';
 import { TRACK_ROADMAP_META } from '@/lib/track-roadmap-meta';

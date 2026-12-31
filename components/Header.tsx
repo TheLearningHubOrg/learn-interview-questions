@@ -231,6 +231,7 @@ export function Header({ onOpenSearch, onOpenBookmarks }: HeaderProps) {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="md:hidden p-1.5 sm:p-2 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors shadow-sm dark:shadow-none shrink-0"
               aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -245,6 +246,9 @@ export function Header({ onOpenSearch, onOpenBookmarks }: HeaderProps) {
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
             className="fixed inset-y-0 right-0 w-full max-w-xs bg-background border-l border-border p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-300"
             onClick={(e) => e.stopPropagation()}
           >

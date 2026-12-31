@@ -68,12 +68,18 @@ export function AiExplainDrawer({
     }
   }, [activeMode, questionTitle]);
 
-  // Load saved API key from localStorage on mount
+  // Load saved API key from sessionStorage on mount (avoids persistent localStorage exposure)
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(API_KEY_STORAGE_KEY) || '';
-      setApiKey(saved);
-      setTempKeyInput(saved);
+      try {
+        const saved = sessionStorage.getItem(API_KEY_STORAGE_KEY) || '';
+        setApiKey(saved);
+        setTempKeyInput(saved);
+        // Clear any legacy persistent key left in localStorage
+        localStorage.removeItem(API_KEY_STORAGE_KEY);
+      } catch {
+        // Storage blocked in private/sandboxed browsing contexts
+      }
     }
   }, []);
 
@@ -108,7 +114,13 @@ export function AiExplainDrawer({
     const trimmed = keyVal.trim();
     setApiKey(trimmed);
     if (typeof window !== 'undefined') {
-      localStorage.setItem(API_KEY_STORAGE_KEY, trimmed);
+      try {
+        if (trimmed) sessionStorage.setItem(API_KEY_STORAGE_KEY, trimmed);
+        else sessionStorage.removeItem(API_KEY_STORAGE_KEY);
+        localStorage.removeItem(API_KEY_STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
     }
     setIsKeyInputOpen(false);
     setNeedsApiKey(false);
@@ -146,11 +158,8 @@ export function AiExplainDrawer({
 
       setCache((prev) => ({
         ...prev,
-        [modeToUse === 'custom' ? `custom_${Date.now()}` : modeToUse]: result.text,
+        [modeToUse === 'custom' ? 'active_custom' : modeToUse]: result.text,
       }));
-      if (modeToUse === 'custom') {
-        setCache((prev) => ({ ...prev, active_custom: result.text }));
-      }
     } catch (err: any) {
       setError(err?.message || 'Something went wrong while contacting Gemini AI.');
     } finally {
@@ -211,7 +220,7 @@ export function AiExplainDrawer({
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base font-bold text-foreground">Explain with AI</h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/30 whitespace-nowrap">
-                  Gemini 2.0 Flash
+                  Gemini 2.5 Flash
                 </span>
               </div>
               <p className="text-xs text-muted-foreground truncate max-w-full mt-0.5 font-medium">
@@ -258,7 +267,7 @@ export function AiExplainDrawer({
               <a
                 href="https://aistudio.google.com/app/apikey"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 font-semibold"
               >
                 <span>Get Free Key (Google AI Studio)</span>
@@ -266,7 +275,7 @@ export function AiExplainDrawer({
               </a>
             </div>
             <p className="text-muted-foreground mb-3 text-[11px] leading-relaxed">
-              Google provides 100% free API keys with Gemini 2.0 Flash. Your key stays saved locally in your browser.
+              Google provides 100% free API keys with Gemini 2.5 Flash. Your key stays in browser session memory only and clears when the tab closes.
             </p>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
@@ -356,7 +365,7 @@ export function AiExplainDrawer({
               <div>
                 <h3 className="font-bold text-foreground text-base">Unlock Instant AI Explanations</h3>
                 <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-                  Get plain-English summaries, real-world analogies, and interviewer follow-up questions powered by Google Gemini 2.0 Flash (100% free).
+                  Get plain-English summaries, real-world analogies, and interviewer follow-up questions powered by Google Gemini 2.5 Flash (100% free).
                 </p>
               </div>
 
@@ -366,7 +375,7 @@ export function AiExplainDrawer({
                   <a
                     href="https://aistudio.google.com/app/apikey"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400 font-bold hover:underline"
                   >
                     <span>Google AI Studio</span>
@@ -417,7 +426,7 @@ export function AiExplainDrawer({
                   {activeMode === 'followups' && 'Predicting top interview follow-up questions...'}
                   {activeMode === 'custom' && 'Formulating practical answer...'}
                 </p>
-                <p className="text-xs text-muted-foreground mt-0.5">Powered by Google Gemini 2.0 Flash</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Powered by Google Gemini 2.5 Flash</p>
               </div>
             </div>
           )}

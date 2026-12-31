@@ -138,7 +138,7 @@ export const TRACKS: TrackMeta[] = [
     "slug": "nextjs",
     "title": "Next.js App Router, SSR & Production Infrastructure Master Interview Bank",
     "shortTitle": "Next.js & App Router (50 Qs)",
-    "description": "App Router architecture, Server Actions, partial prerepresenting (PPR), Next.js caching layers, Edge runtime, ISR, dynamic IO, and metadata optimization.",
+    "description": "App Router architecture, Server Actions, Partial Prerendering (PPR), Next.js caching layers, Edge runtime, ISR, dynamic IO, and metadata optimization.",
     "questionCount": 50,
     "filename": "03-frontend-nextjs.md",
     "badgeColor": "bg-slate-900 text-white border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700",

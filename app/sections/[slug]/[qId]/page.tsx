@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getAllTracks, getTrackQuestions, getQuestionData } from '@/lib/tracks';
+import { safeJsonLd } from '@/lib/safe-json-ld';
 import { SITE_URL } from '@/lib/site-config';
 import { QuestionViewer } from './QuestionViewer';
 
@@ -145,11 +146,11 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(qaJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(qaJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
       <QuestionViewer data={data} />
     </>

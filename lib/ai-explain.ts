@@ -16,12 +16,18 @@ const FALLBACK_MODELS = [
   'gemini-2.5-flash',
   'gemini-2.0-flash',
   'gemini-flash-latest',
-  'gemini-1.5-flash-latest',
-  'gemini-1.5-flash',
-  'gemini-1.5-flash-8b',
-  'gemini-2.0-flash-exp',
-  'gemini-pro',
 ];
+
+function isSafeExternalApiUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'https:') return true;
+    const h = parsed.hostname.toLowerCase();
+    return parsed.protocol === 'http:' && (h === 'localhost' || h === '127.0.0.1');
+  } catch {
+    return false;
+  }
+}
 
 function buildPrompts(
   questionTitle: string,
@@ -66,11 +72,19 @@ export async function generateAiExplanation(req: AiExplainRequest): Promise<AiEx
   const apiKey = (req.userApiKey || '').trim();
 
   if (externalApiUrl) {
+    if (!isSafeExternalApiUrl(externalApiUrl)) {
+      return {
+        ok: false,
+        needsApiKey: false,
+        message: 'Refusing to send API credentials to a non-HTTPS backend URL.',
+      };
+    }
     try {
       const res = await fetch(externalApiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(req),
+        signal: AbortSignal.timeout(30_000),
       });
       const data = await res.json();
       if (res.ok && data?.text) {
@@ -115,7 +129,11 @@ export async function generateAiExplanation(req: AiExplainRequest): Promise<AiEx
 
   try {
     const listRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+      'https://generativelanguage.googleapis.com/v1beta/models',
+      {
+        headers: { 'x-goog-api-key': apiKey },
+        signal: AbortSignal.timeout(15_000),
+      }
     );
     if (listRes.ok) {
       const listData = await listRes.json();
@@ -129,10 +147,9 @@ export async function generateAiExplanation(req: AiExplainRequest): Promise<AiEx
 
       if (available.length > 0) {
         const sorted = FALLBACK_MODELS.filter((m) => available.includes(m));
-        for (const m of available) {
-          if (!sorted.includes(m)) sorted.push(m);
+        if (sorted.length > 0) {
+          modelsToTry = sorted.slice(0, 3);
         }
-        modelsToTry = sorted;
       }
     } else {
       const errJson = await listRes.json().catch(() => ({}));
@@ -150,13 +167,17 @@ export async function generateAiExplanation(req: AiExplainRequest): Promise<AiEx
 
   let lastError: string | null = null;
 
-  for (const model of modelsToTry) {
+  for (const model of modelsToTry.slice(0, 3)) {
     for (const apiVersion of ['v1beta', 'v1']) {
       try {
-        const apiUrl = `https://generativelanguage.googleapis.com/${apiVersion}/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const apiUrl = `https://generativelanguage.googleapis.com/${apiVersion}/models/${encodeURIComponent(model)}:generateContent`;
         const res = await fetch(apiUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          signal: AbortSignal.timeout(30_000),
           body: JSON.stringify({
             contents: [
               {

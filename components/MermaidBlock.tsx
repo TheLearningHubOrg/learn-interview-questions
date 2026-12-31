@@ -29,7 +29,10 @@ function getMermaid(): Promise<any> {
 
     const script = document.createElement('script');
     script.id = 'mermaid-cdn-script';
-    script.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
+    // Pinned version; replace with bundled `mermaid` npm package when dependencies can be updated.
+    script.src = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js';
+    script.crossOrigin = 'anonymous';
+    script.referrerPolicy = 'no-referrer';
     script.async = true;
     script.onload = () => {
       if ((window as any).mermaid) {
@@ -45,11 +48,62 @@ function getMermaid(): Promise<any> {
   return mermaidLoadingPromise;
 }
 
+const BLOCKED_SVG_TAGS = new Set([
+  'script',
+  'foreignobject',
+  'iframe',
+  'object',
+  'embed',
+  'audio',
+  'video',
+  'link',
+  'meta',
+]);
+
+function sanitizeSvgMarkup(rawSvg: string): SVGElement | null {
+  if (typeof window === 'undefined' || typeof DOMParser === 'undefined') return null;
+  const doc = new DOMParser().parseFromString(rawSvg, 'image/svg+xml');
+  if (doc.querySelector('parsererror')) return null;
+  const root = doc.documentElement;
+  if (!root || root.tagName.toLowerCase() !== 'svg') return null;
+
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+  const toRemove: Element[] = [];
+  let current: Node | null = root;
+  while (current) {
+    if (current.nodeType === Node.ELEMENT_NODE) {
+      const el = current as Element;
+      if (BLOCKED_SVG_TAGS.has(el.tagName.toLowerCase())) {
+        toRemove.push(el);
+      } else {
+        for (const attr of Array.from(el.attributes)) {
+          const name = attr.name.toLowerCase();
+          const val = attr.value.trim().toLowerCase();
+          if (name.startsWith('on')) {
+            el.removeAttribute(attr.name);
+          } else if (
+            (name === 'href' || name === 'xlink:href' || name === 'src') &&
+            (val.startsWith('javascript:') || val.startsWith('data:') || val.startsWith('vbscript:'))
+          ) {
+            el.removeAttribute(attr.name);
+          } else if (name === 'style' && /(expression\s*\(|javascript:|url\s*\(\s*['"]?\s*(?!#))/i.test(attr.value)) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      }
+    }
+    current = walker.nextNode();
+  }
+  for (const el of toRemove) el.remove();
+  return root as unknown as SVGElement;
+}
+
 export function MermaidBlock({ chart }: MermaidBlockProps) {
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'diagram' | 'source'>('diagram');
   const [copied, setCopied] = useState(false);
+  const svgContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -62,7 +116,7 @@ export function MermaidBlock({ chart }: MermaidBlockProps) {
           startOnLoad: false,
           suppressErrorRendering: true,
           theme: isDark ? 'dark' : 'default',
-          securityLevel: 'loose',
+          securityLevel: 'strict',
           fontFamily: 'ui-sans-serif, system-ui, sans-serif',
           themeVariables: isDark
             ? {
@@ -171,6 +225,17 @@ export function MermaidBlock({ chart }: MermaidBlockProps) {
 
   const showDiagram = activeTab === 'diagram' && svg && !error;
 
+  useEffect(() => {
+    const host = svgContainerRef.current;
+    if (!host) return;
+    host.replaceChildren();
+    if (!showDiagram || !svg) return;
+    const sanitized = sanitizeSvgMarkup(svg);
+    if (sanitized) {
+      host.appendChild(document.importNode(sanitized, true));
+    }
+  }, [showDiagram, svg]);
+
   return (
     <div className="my-6 rounded-xl overflow-hidden border border-border bg-card shadow-sm dark:shadow-xl text-left transition-colors">
       {/* Editor Header Bar */}
@@ -243,8 +308,8 @@ export function MermaidBlock({ chart }: MermaidBlockProps) {
       {showDiagram ? (
         <div className="p-4 sm:p-8 bg-card flex justify-center items-center overflow-x-auto min-h-[220px]">
           <div
+            ref={svgContainerRef}
             className="mermaid-svg-container max-w-full [&>svg]:max-w-full [&>svg]:h-auto"
-            dangerouslySetInnerHTML={{ __html: svg }}
           />
         </div>
       ) : (

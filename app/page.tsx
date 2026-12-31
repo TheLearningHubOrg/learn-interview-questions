@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { GithubIcon } from '@/components/GithubIcon';
 import { getAllTracks } from '@/lib/tracks';
+import { safeJsonLd } from '@/lib/safe-json-ld';
 import { SITE_URL } from '@/lib/site-config';
 import { TrackCard } from '@/components/TrackCard';
 import { ContinueReadingBanner } from '@/components/ContinueReadingBanner';
@@ -117,11 +118,11 @@ export default async function HomePage() {
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteJsonLd) }}
       />
 
       {/* Background Radial Glow */}

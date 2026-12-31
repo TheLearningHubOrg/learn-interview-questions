@@ -8,7 +8,7 @@ export async function getAllTracks(): Promise<TrackMeta[]> {
   return TRACKS;
 }
 
-const LEGACY_SLUG_MAP: Record<string, string> = {
+export const LEGACY_SLUG_MAP: Record<string, string> = {
   'angular-ts': 'angular',
   'react-nextjs': 'react',
   'databases': 'sql-databases',

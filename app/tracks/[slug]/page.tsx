@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllTracks, getTrackBySlug } from '@/lib/tracks';
-import { withBasePath } from '@/lib/site-config';
+import { getAllTracks, getTrackBySlug, LEGACY_SLUG_MAP } from '@/lib/tracks';
+import { SITE_URL, withBasePath } from '@/lib/site-config';
 import { TrackRedirect } from './TrackRedirect';
 
 interface TrackPageProps {
@@ -14,26 +14,9 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const tracks = await getAllTracks();
-  const legacySlugs = [
-    'react-nextjs',
-    'databases',
-    'devops-kubernetes',
-    'modern-frameworks',
-    'messaging-queues',
-    'terraform-iac',
-    'cloud-gcp-azure',
-    'mobile-development',
-    'testing-qa-sre',
-    'data-engineering-spark',
-    'search-vector-databases',
-    'linux-os-shell',
-    'design-patterns-ddd',
-    'html-css-web-vitals',
-    'rust-systems',
-  ];
   return [
     ...tracks.map((t) => ({ slug: t.slug })),
-    ...legacySlugs.map((slug) => ({ slug })),
+    ...Object.keys(LEGACY_SLUG_MAP).map((slug) => ({ slug })),
   ];
 }
 
@@ -43,7 +26,7 @@ export async function generateMetadata({ params }: TrackPageProps): Promise<Meta
   return {
     title: track.title,
     alternates: {
-      canonical: `/sections/${track.slug}/1`,
+      canonical: `${SITE_URL}/sections/${track.slug}/1`,
     },
   };
 }

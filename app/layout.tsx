@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: '/',
+    canonical: SITE_URL,
   },
   icons: {
     icon: withBasePath('/icon.svg'),

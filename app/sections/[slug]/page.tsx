@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllTracks, getTrackBySlug, getTrackQuestions } from '@/lib/tracks';
+import { getAllTracks, getTrackBySlug, getTrackQuestions, LEGACY_SLUG_MAP } from '@/lib/tracks';
+import { safeJsonLd } from '@/lib/safe-json-ld';
 import { SITE_URL } from '@/lib/site-config';
 import { SectionClient } from './SectionClient';
 
@@ -14,26 +15,9 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const tracks = await getAllTracks();
-  const legacySlugs = [
-    'react-nextjs',
-    'databases',
-    'devops-kubernetes',
-    'modern-frameworks',
-    'messaging-queues',
-    'terraform-iac',
-    'cloud-gcp-azure',
-    'mobile-development',
-    'testing-qa-sre',
-    'data-engineering-spark',
-    'search-vector-databases',
-    'linux-os-shell',
-    'design-patterns-ddd',
-    'html-css-web-vitals',
-    'rust-systems',
-  ];
   return [
     ...tracks.map((t) => ({ slug: t.slug })),
-    ...legacySlugs.map((slug) => ({ slug })),
+    ...Object.keys(LEGACY_SLUG_MAP).map((slug) => ({ slug })),
   ];
 }
 
@@ -135,11 +119,11 @@ export default async function SectionPage({ params }: SectionPageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
       <SectionClient track={track} questions={clientQuestions as any} allTracks={allTracks} />
     </>

@@ -5,9 +5,9 @@ import { SITE_URL, withBasePath } from '@/lib/site-config';
 import { TrackRedirect } from './TrackRedirect';
 
 interface TrackPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export const dynamicParams = false;
@@ -21,7 +21,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: TrackPageProps): Promise<Metadata> {
-  const track = await getTrackBySlug(params.slug);
+  const { slug } = await params;
+  const track = await getTrackBySlug(slug);
   if (!track) return { title: 'Track Not Found' };
   return {
     title: track.title,
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: TrackPageProps): Promise<Meta
 }
 
 export default async function TrackPage({ params }: TrackPageProps) {
-  const track = await getTrackBySlug(params.slug);
+  const { slug } = await params;
+  const track = await getTrackBySlug(slug);
   if (!track) {
     notFound();
   }

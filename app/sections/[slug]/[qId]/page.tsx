@@ -6,10 +6,10 @@ import { SITE_URL } from '@/lib/site-config';
 import { QuestionViewer } from './QuestionViewer';
 
 interface QuestionPageProps {
-  params: {
+  params: Promise<{
     slug: string;
     qId: string;
-  };
+  }>;
 }
 
 export const dynamicParams = false;
@@ -32,13 +32,14 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: QuestionPageProps): Promise<Metadata> {
-  const qNum = parseInt(params.qId, 10);
+  const { slug, qId } = await params;
+  const qNum = parseInt(qId, 10);
   if (isNaN(qNum)) return { title: 'Question Not Found' };
 
-  const data = await getQuestionData(params.slug, qNum);
+  const data = await getQuestionData(slug, qNum);
   if (!data) return { title: 'Question Not Found' };
 
-  const pageUrl = `${SITE_URL}/sections/${params.slug}/${qNum}`;
+  const pageUrl = `${SITE_URL}/sections/${slug}/${qNum}`;
   const title = `Q${data.question.number}: ${data.question.title} - ${data.track.shortTitle}`;
   const description = `In-depth technical answer & code example for: ${data.question.title}. Part of the ${data.track.title} interview question bank.`;
 
@@ -80,12 +81,13 @@ export async function generateMetadata({ params }: QuestionPageProps): Promise<M
 }
 
 export default async function QuestionPage({ params }: QuestionPageProps) {
-  const qNum = parseInt(params.qId, 10);
+  const { slug, qId } = await params;
+  const qNum = parseInt(qId, 10);
   if (isNaN(qNum)) {
     notFound();
   }
 
-  const data = await getQuestionData(params.slug, qNum);
+  const data = await getQuestionData(slug, qNum);
   if (!data) {
     notFound();
   }
@@ -107,7 +109,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
       acceptedAnswer: {
         '@type': 'Answer',
         text: data.question.summary || (data.question.content.slice(0, 300).replace(/[#*`]/g, '') + '...'),
-        url: `${SITE_URL}/sections/${params.slug}/${qNum}`,
+        url: `${SITE_URL}/sections/${slug}/${qNum}`,
         upvoteCount: 1,
         author: {
           '@type': 'Organization',
@@ -131,13 +133,13 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
         '@type': 'ListItem',
         position: 2,
         name: data.track.shortTitle,
-        item: `${SITE_URL}/sections/${params.slug}`,
+        item: `${SITE_URL}/sections/${slug}`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: `Q${data.question.number}: ${data.question.title}`,
-        item: `${SITE_URL}/sections/${params.slug}/${qNum}`,
+        item: `${SITE_URL}/sections/${slug}/${qNum}`,
       },
     ],
   };

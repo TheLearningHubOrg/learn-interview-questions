@@ -92,7 +92,7 @@ interface QuestionViewerProps {
 
 
 const renderMarkdownImage = ({ src, alt, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) => {
-  if (!src) return null;
+  if (typeof src !== 'string' || !src) return null;
   let resolvedSrc = src;
   if (resolvedSrc.startsWith('images/')) {
     resolvedSrc = withBasePath('/' + resolvedSrc);

@@ -6,9 +6,9 @@ import { SITE_URL } from '@/lib/site-config';
 import { SectionClient } from './SectionClient';
 
 interface SectionPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export const dynamicParams = false;
@@ -22,7 +22,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: SectionPageProps): Promise<Metadata> {
-  const track = await getTrackBySlug(params.slug);
+  const { slug } = await params;
+  const track = await getTrackBySlug(slug);
   if (!track) return { title: 'Section Not Found' };
 
   const pageUrl = `${SITE_URL}/sections/${track.slug}`;
@@ -61,7 +62,8 @@ export async function generateMetadata({ params }: SectionPageProps): Promise<Me
 }
 
 export default async function SectionPage({ params }: SectionPageProps) {
-  const track = await getTrackBySlug(params.slug);
+  const { slug } = await params;
+  const track = await getTrackBySlug(slug);
   if (!track) {
     notFound();
   }
